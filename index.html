@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReyzWab — Link Hub & App Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================= */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+      --transition-smooth: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Liquid Glass Dark Theme (Default) */
+    [data-theme="dark"] {
+      --bg-base: #07080d;
+      --bg-gradient-1: rgba(94, 106, 210, 0.28);
+      --bg-gradient-2: rgba(56, 189, 248, 0.18);
+      --bg-gradient-3: rgba(192, 132, 252, 0.16);
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-hover: rgba(255, 255, 255, 0.115);
+      --glass-bg-strong: rgba(18, 20, 30, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-strong: rgba(255, 255, 255, 0.24);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f7ff;
+      --text-secondary: rgba(235, 240, 255, 0.68);
+      --text-muted: rgba(210, 220, 245, 0.48);
+      --accent-solid: #ffffff;
+      --accent-text: #07080d;
+      --badge-bg: rgba(255, 255, 255, 0.14);
+      --badge-text: #f5f7ff;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --shadow-glass: 0 12px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Clean Paper Light Theme */
+    [data-theme="light"] {
+      --bg-base: #f2f4f8;
+      --bg-gradient-1: rgba(148, 163, 184, 0.25);
+      --bg-gradient-2: rgba(186, 230, 253, 0.38);
+      --bg-gradient-3: rgba(221, 214, 254, 0.32);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-hover: rgba(255, 255, 255, 0.90);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(15, 23, 42, 0.10);
+      --glass-border-strong: rgba(15, 23, 42, 0.18);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --text-primary: #0f172a;
+      --text-secondary: rgba(15, 23, 42, 0.68);
+      --text-muted: rgba(15, 23, 42, 0.45);
+      --accent-solid: #0f172a;
+      --accent-text: #f8fafc;
+      --badge-bg: rgba(15, 23, 42, 0.08);
+      --badge-text: #0f172a;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.09);
+      --input-bg: rgba(15, 23, 42, 0.04);
+      --shadow-glass: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================
+       RESET & AMBIENT BACKGROUND
+       ========================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--bg-gradient-1);
+      top: -120px;
+      left: -80px;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: var(--bg-gradient-2);
+      bottom: -80px;
+      right: -100px;
+      animation-delay: -6s;
+    }
+
+    .blob-3 {
+      width: 300px;
+      height: 300px;
+      background: var(--bg-gradient-3);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -11s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -28px) scale(1.06); }
+      100% { transform: translate(-18px, 22px) scale(0.95); }
+    }
+
+    /* =========================================
+       LAYOUT CONTAINER
+       ========================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 18px 44px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Reusable Liquid Glass Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), var(--shadow-glass);
+      border-radius: var(--radius-xl);
+      transition: var(--transition-smooth);
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================
+       HEADER / PROFILE SECTION
+       ========================================= */
+    .profile-header {
+      text-align: center;
+      padding: 10px 8px 24px;
+    }
+
+    .avatar-ring {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, var(--glass-border-strong), transparent 70%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--glass-bg-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-handle {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .profile-bio {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 340px;
+      margin: 10px auto 0;
+    }
+
+    /* Section Headings */
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin: 22px 4px 10px;
+    }
+
+    /* =========================================
+       FEATURED APP CARD
+       ========================================= */
+    .featured-card {
+      padding: 18px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .featured-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-2px);
+    }
+
+    .featured-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--glass-border);
+    }
+
+    .badge-solid {
+      background: var(--accent-solid);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .featured-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-icon-box {
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      border-radius: 16px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .app-icon-box.lg {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      border-radius: 20px;
+    }
+
+    .featured-info h3 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .featured-info p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+
+    .featured-action {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* =========================================
+       APP HUB LIST
+       ========================================= */
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+    }
+
+    .app-card:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-2px);
+    }
+
+    .app-card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .app-card-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================
+       SOCIAL & CHANNEL GLASS PILLS
+       ========================================= */
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .link-pill:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-2px);
+    }
+
+    .link-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-pill-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .link-pill-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       BUTTONS
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition-smooth);
+    }
+
+    .btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-solid);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-solid);
+      opacity: 0.92;
+      color: var(--accent-text);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.25);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .donate-cta {
+      margin-top: 22px;
+      padding: 15px 18px;
+      border-radius: var(--radius-pill);
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* =========================================
+       FOOTER
+       ========================================= */
+    .footer {
+      margin-top: auto;
+      padding-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .icon-btn:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+      border-color: var(--glass-border-strong);
+    }
+
+    .footer-credit {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       APP DETAIL VIEW
+       ========================================= */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .detail-hero {
+      padding: 20px;
+    }
+
+    .detail-hero-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .detail-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .detail-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .version-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .version-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+    }
+
+    .version-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .version-num {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .version-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .version-notes {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--glass-border);
+      white-space: pre-line;
+    }
+
+    /* =========================================
+       MODALS (DONATION, ADMIN LOGIN, ADMIN PANEL)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-highlight), 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--input-bg);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-solid);
+      color: var(--accent-text);
+    }
+
+    /* QR Box */
+    .qr-wrapper {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+
+    .qr-wrapper img,
+    .qr-wrapper svg {
+      width: 196px;
+      height: 196px;
+      max-width: 100%;
+      margin: 0 auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .qr-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 8px;
+    }
+
+    .wallet-card {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .wallet-provider {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .wallet-num {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    .wallet-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--glass-border-strong);
+      background: var(--glass-bg-hover);
+    }
+
+    .form-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .admin-item {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .admin-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--glass-border);
+      margin: 16px 0;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent-solid);
+      color: var(--accent-text);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Glowing Mesh Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Main Centered Mobile-First Shell -->
+  <main class="app-shell">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="homeView" class="view-section active">
+      <header class="profile-header">
+        <div class="avatar-ring">
+          <div class="avatar-inner" id="profileAvatar">RW</div>
+        </div>
+        <h1 class="profile-name">
+          <span id="profileName">ReyzWab</span>
+          <!-- Verified monochrome SVG -->
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Verified">
+            <path d="M12 2l2.4 2.1 3.1-.3 1.1 2.9 2.7 1.6-.8 3 1.3 2.8-2.4 2-.3 3.1-3 .8-1.9 2.5-2.9-1.1-2.9 1.1-1.9-2.5-3-.8-.3-3.1-2.4-2 1.3-2.8-.8-3 2.7-1.6 1.1-2.9 3.1.3L12 2z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </h1>
+        <p class="profile-handle" id="profileHandle">@rifkdzue</p>
+        <p class="profile-bio" id="profileBio">Pusat aplikasi Android buatan sendiri, arsip versi APK terbaru, dan saluran resmi.</p>
+      </header>
+
+      <!-- Featured App Card -->
+      <div id="featuredContainer"></div>
+
+      <!-- App Hub List -->
+      <div class="section-label">
+        <span>Aplikasi & File APK</span>
+        <span id="appCountLabel">3 Apps</span>
+      </div>
+      <div id="appListContainer" class="app-list"></div>
+
+      <!-- Social & Channel Links -->
+      <div class="section-label">
+        <span>Saluran & Media Sosial</span>
+      </div>
+      <div id="linkListContainer" class="link-list"></div>
+
+      <!-- Donate Button -->
+      <button type="button" class="btn btn-primary donate-cta" onclick="openDonateModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span>Donasi / Dukung Kreator</span>
+      </button>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-actions">
+          <button type="button" class="btn btn-sm" onclick="copyCurrentUrl()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Salin Link Web</span>
+          </button>
+          <button type="button" class="icon-btn" title="Panel Admin" aria-label="Panel Admin" onclick="openAdminLogin()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+        <p class="footer-credit" id="footerCredit">© 2026 ReyzWab</p>
+      </footer>
+    </section>
+
+    <!-- ==================== APP DETAIL VIEW ==================== -->
+    <section id="detailView" class="view-section">
+      <div class="detail-topbar">
+        <button type="button" class="btn btn-sm" onclick="showHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Kembali</span>
+        </button>
+        <span class="badge" id="detailCategoryBadge">Aplikasi</span>
+      </div>
+
+      <div class="glass-card detail-hero" id="detailHeroContent"></div>
+
+      <div class="section-label">
+        <span>Riwayat Versi & Changelog</span>
+        <span id="versionCountLabel">0 Versi</span>
+      </div>
+      <div class="version-list" id="versionListContainer"></div>
+    </section>
+  </main>
+
+  <!-- ==================== DONATION MODAL ==================== -->
+  <div id="donateModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'donateModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">Dukung ReyzWab</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('donateModal')" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" id="donateTabQris" onclick="switchDonateTab('qris')">QRIS</button>
+        <button type="button" class="tab-btn" id="donateTabEwallet" onclick="switchDonateTab('ewallet')">DANA & GoPay</button>
+      </div>
+
+      <div id="donateQrisPanel">
+        <div class="qr-wrapper" id="qrisDisplayBox"></div>
+        <button type="button" class="btn btn-primary btn-full" onclick="openOrSaveQris()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Simpan / Buka QR</span>
+        </button>
+      </div>
+
+      <div id="donateEwalletPanel" class="hidden">
+        <div class="wallet-card">
+          <div>
+            <div class="wallet-provider">DANA</div>
+            <div class="wallet-num" id="donateDanaNum">-</div>
+            <div class="wallet-name" id="donateAccountName1">-</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyText(state.donation.dana, 'Nomor DANA berhasil disalin!')">Salin</button>
+        </div>
+
+        <div class="wallet-card">
+          <div>
+            <div class="wallet-provider">GoPay</div>
+            <div class="wallet-num" id="donateGopayNum">-</div>
+            <div class="wallet-name" id="donateAccountName2">-</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="copyText(state.donation.gopay, 'Nomor GoPay berhasil disalin!')">Salin</button>
+        </div>
+        <p class="hint-text">Terima kasih atas dukunganmu untuk pengembangan aplikasi gratis berikutnya.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <div id="adminLoginModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'adminLoginModal')">
+    <div class="modal-sheet" style="max-width: 360px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Akses Admin</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('adminLoginModal')" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="adminPinInput">Masukkan PIN Admin</label>
+        <input type="password" id="adminPinInput" class="form-input" placeholder="PIN (4-8 digit)" inputmode="numeric" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+      </div>
+      <button type="button" class="btn btn-primary btn-full" onclick="verifyAdminPin()">Masuk ke Panel</button>
+      <p class="hint-text" style="margin-top: 12px; text-align: center;">Catatan setup awal: PIN default adalah <strong>1234</strong>. Segera ubah di tab Profil setelah masuk.</p>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL MODAL ==================== -->
+  <div id="adminPanelModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'adminPanelModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">Panel Admin ReyzWab</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('adminPanelModal')" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" data-atab="apps" onclick="switchAdminTab('apps')">Aplikasi</button>
+        <button type="button" class="tab-btn" data-atab="links" onclick="switchAdminTab('links')">Link</button>
+        <button type="button" class="tab-btn" data-atab="donate" onclick="switchAdminTab('donate')">Donasi</button>
+        <button type="button" class="tab-btn" data-atab="profile" onclick="switchAdminTab('profile')">Profil</button>
+        <button type="button" class="tab-btn" data-atab="backup" onclick="switchAdminTab('backup')">Backup</button>
+      </div>
+
+      <!-- TAB: APPS & VERSIONS -->
+      <div id="adminTab-apps" class="admin-tab-pane">
+        <div id="adminAppsList"></div>
+        <div class="divider"></div>
+        <h3 style="font-size: 14px; margin-bottom: 10px;" id="appFormHeading">Tambah Aplikasi Baru</h3>
+        <input type="hidden" id="editAppId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nama Aplikasi</label>
+            <input type="text" id="appNameInput" class="form-input" placeholder="Contoh: WashOut+" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kategori</label>
+            <input type="text" id="appCategoryInput" class="form-input" placeholder="Utilities / Tools" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Developer</label>
+            <input type="text" id="appDevInput" class="form-input" placeholder="ReyzWab" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Featured</label>
+            <select id="appFeaturedInput" class="form-select">
+              <option value="false">Biasa</option>
+              <option value="true">Tampilkan di Utama</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi Aplikasi</label>
+          <textarea id="appDescInput" class="form-textarea" placeholder="Jelaskan fitur utama aplikasi..."></textarea>
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" onclick="saveAppForm()">Simpan Aplikasi</button>
+          <button type="button" class="btn" onclick="resetAppForm()">Reset</button>
+        </div>
+
+        <!-- Version Manager Sub-box -->
+        <div id="versionManagerBox" class="hidden" style="margin-top: 16px;">
+          <div class="divider"></div>
+          <h3 style="font-size: 14px; margin-bottom: 6px;">Kelola Versi: <span id="vmAppName"></span></h3>
+          <div id="vmVersionList"></div>
+          <h4 style="font-size: 12.5px; margin: 12px 0 8px;">Tambah Versi APK Baru</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nomor Versi</label>
+              <input type="text" id="verNumInput" class="form-input" placeholder="v2.2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ukuran File</label>
+              <input type="text" id="verSizeInput" class="form-input" placeholder="14.2 MB" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Rilis</label>
+            <input type="text" id="verDateInput" class="form-input" placeholder="30 Des 2026" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Link Download APK (GitHub Releases / Drive)</label>
+            <input type="url" id="verUrlInput" class="form-input" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Changelog / Catatan Perubahan</label>
+            <textarea id="verNotesInput" class="form-textarea" placeholder="- Perbaikan bug\n- Tampilan baru"></textarea>
+          </div>
+          <div class="form-row">
+            <button type="button" class="btn btn-primary" onclick="addVersionToApp()">Tambah Versi</button>
+            <button type="button" class="btn" onclick="closeVersionManager()">Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: LINKS -->
+      <div id="adminTab-links" class="admin-tab-pane hidden">
+        <div id="adminLinksList"></div>
+        <div class="divider"></div>
+        <h3 style="font-size: 14px; margin-bottom: 10px;" id="linkFormHeading">Tambah Link / Saluran</h3>
+        <input type="hidden" id="editLinkId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Judul Tombol</label>
+            <input type="text" id="linkTitleInput" class="form-input" placeholder="Saluran WhatsApp" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ikon</label>
+            <select id="linkIconInput" class="form-select">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="tiktok">TikTok</option>
+              <option value="instagram">Instagram</option>
+              <option value="telegram">Telegram</option>
+              <option value="youtube">YouTube</option>
+              <option value="globe">Web / Umum</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subjudul Singkat</label>
+          <input type="text" id="linkSubInput" class="form-input" placeholder="Info update APK terbaru" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Tujuan</label>
+          <input type="url" id="linkUrlInput" class="form-input" placeholder="https://..." />
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" onclick="saveLinkForm()">Simpan Link</button>
+          <button type="button" class="btn" onclick="resetLinkForm()">Reset</button>
+        </div>
+      </div>
+
+      <!-- TAB: DONATE -->
+      <div id="adminTab-donate" class="admin-tab-pane hidden">
+        <div class="form-group">
+          <label class="form-label">Nama Pemilik Rekening / E-Wallet</label>
+          <input type="text" id="donNameInput" class="form-input" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nomor DANA</label>
+            <input type="text" id="donDanaInput" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor GoPay</label>
+            <input type="text" id="donGopayInput" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Gambar QRIS (Opsional)</label>
+          <input type="url" id="donQrisUrlInput" class="form-input" placeholder="https://... atau upload file di bawah" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Upload File Gambar QRIS</label>
+          <input type="file" id="donQrisFileInput" class="form-input" accept="image/*" onchange="handleQrisUpload(event)" />
+        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="saveDonationSettings()">Simpan Pengaturan Donasi</button>
+      </div>
+
+      <!-- TAB: PROFILE & THEME -->
+      <div id="adminTab-profile" class="admin-tab-pane hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nama Brand</label>
+            <input type="text" id="profNameInput" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username / Handle</label>
+            <input type="text" id="profHandleInput" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio Singkat</label>
+          <textarea id="profBioInput" class="form-textarea"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Foto Profil (Kosongkan untuk monogram RW)</label>
+          <input type="url" id="profAvatarUrlInput" class="form-input" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Atau Upload Foto Profil</label>
+          <input type="file" id="profAvatarFileInput" class="form-input" accept="image/*" onchange="handleAvatarUpload(event)" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tema Tampilan</label>
+            <select id="profThemeInput" class="form-select">
+              <option value="dark">Liquid Glass Dark</option>
+              <option value="light">Clean Paper Light</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Admin Baru</label>
+            <input type="text" id="profPinInput" class="form-input" placeholder="Min. 4 digit" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" onclick="saveProfileSettings()">Simpan Profil & Tema</button>
+      </div>
+
+      <!-- TAB: BACKUP & GITHUB SYNC -->
+      <div id="adminTab-backup" class="admin-tab-pane hidden">
+        <p class="hint-text" style="margin-bottom: 14px;">
+          Ekspor semua data aplikasi, versi APK, link, dan donasi ke file <strong>data.json</strong> untuk backup atau untuk di-upload ke repository GitHub Pages kamu.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="btn btn-primary btn-full" onclick="exportDataJson()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download data.json</span>
+          </button>
+          <label class="btn btn-full" style="cursor: pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Import data.json</span>
+            <input type="file" accept=".json,application/json" style="display: none;" onchange="importDataJson(event)" />
+          </label>
+          <button type="button" class="btn btn-danger btn-full" onclick="resetAllData()">Reset ke Data Awal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">Tersimpan</div>
+
+  <script>
+    /* =========================================
+       DEFAULT DATA & STORAGE KEY
+       ========================================= */
+    const STORAGE_KEY = 'reyzwab_data_v1';
+
+    const DEFAULT_DATA = {
+      profile: {
+        name: 'ReyzWab',
+        handle: '@rifkdzue',
+        bio: 'Pusat aplikasi Android buatan sendiri, arsip versi APK terbaru, dan saluran resmi.',
+        avatar: '',
+        theme: 'dark',
+        pin: '1234'
+      },
+      donation: {
+        accountName: 'ReyzWab Creator',
+        dana: '081234567890',
+        gopay: '081234567890',
+        qrisImage: ''
+      },
+      apps: [
+        {
+          id: 'washout-plus',
+          name: 'WashOut+',
+          category: 'Utilities',
+          developer: 'ReyzWab',
+          featured: true,
+          description: 'Aplikasi manajemen cucian & laundry cerdas dengan pelacakan status pesanan otomatis, cetak struk ringkas, dan antarmuka ringan untuk HP Android.',
+          versions: [
+            {
+              id: 'wo-21',
+              version: 'v2.1',
+              date: '28 Des 2026',
+              size: '14.2 MB',
+              url: 'https://github.com/',
+              notes: '- Peningkatan performa saat membuka riwayat pesanan\n- Perbaikan tampilan dark mode di layar kecil\n- Optimasi ukuran APK lebih ringan 18%'
+            },
+            {
+              id: 'wo-20',
+              version: 'v2.0',
+              date: '10 Nov 2026',
+              size: '16.8 MB',
+              url: 'https://github.com/',
+              notes: '- Desain ulang penuh bergaya Liquid Glass\n- Tambahan fitur export laporan bulanan\n- Dukungan notifikasi status selesai'
+            },
+            {
+              id: 'wo-15',
+              version: 'v1.5',
+              date: '22 Sep 2026',
+              size: '12.4 MB',
+              url: 'https://github.com/',
+              notes: '- Penambahan kategori layanan express\n- Perbaikan bug input nomor pelanggan'
+            },
+            {
+              id: 'wo-10',
+              version: 'v1.0',
+              date: '05 Agu 2026',
+              size: '10.1 MB',
+              url: 'https://github.com/',
+              notes: '- Rilis perdana WashOut+ untuk Android'
+            }
+          ]
+        },
+        {
+          id: 'riestday',
+          name: 'RiestDay',
+          category: 'Productivity',
+          developer: 'ReyzWab',
+          featured: false,
+          description: 'Pencatat jadwal harian, tugas kuliah, dan pengingat fokus dengan tampilan minimalis bebas gangguan.',
+          versions: [
+            {
+              id: 'rd-12',
+              version: 'v1.2',
+              date: '15 Des 2026',
+              size: '9.6 MB',
+              url: 'https://github.com/',
+              notes: '- Tambahan widget ringkas di layar utama\n- Mode hemat baterai'
+            },
+            {
+              id: 'rd-10',
+              version: 'v1.0',
+              date: '01 Okt 2026',
+              size: '8.9 MB',
+              url: 'https://github.com/',
+              notes: '- Rilis awal RiestDay'
+            }
+          ]
+        },
+        {
+          id: 'aether-deck',
+          name: 'Aether-Deck',
+          category: 'Tools',
+          developer: 'ReyzWab',
+          featured: false,
+          description: 'Launcher kartu cepat untuk mengakses shortcut aplikasi, catatan kilat, dan tautan favorit dalam satu usapan.',
+          versions: [
+            {
+              id: 'ad-10',
+              version: 'v1.0',
+              date: '02 Des 2026',
+              size: '11.3 MB',
+              url: 'https://github.com/',
+              notes: '- Rilis beta publik Aether-Deck'
+            }
+          ]
+        }
+      ],
+      links: [
+        {
+          id: 'lnk-wa',
+          title: 'Saluran WhatsApp',
+          subtitle: 'Info update APK & rilis terbaru',
+          url: 'https://whatsapp.com/channel/',
+          icon: 'whatsapp'
+        },
+        {
+          id: 'lnk-tt',
+          title: 'TikTok',
+          subtitle: '@rifkdzue',
+          url: 'https://www.tiktok.com/@rifkdzue',
+          icon: 'tiktok'
+        },
+        {
+          id: 'lnk-ig',
+          title: 'Instagram',
+          subtitle: 'Preview desain & karya visual',
+          url: 'https://www.instagram.com/',
+          icon: 'instagram'
+        },
+        {
+          id: 'lnk-tg',
+          title: 'Channel Telegram',
+          subtitle: 'Arsip file APK cepat & mirror',
+          url: 'https://t.me/',
+          icon: 'telegram'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentDetailAppId = null;
+    let managingAppId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...structuredClone(DEFAULT_DATA), ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat localStorage:', e);
+      }
+      return structuredClone(DEFAULT_DATA);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Penyimpanan penuh (gunakan URL gambar yang lebih kecil)');
+      }
+    }
+
+    /* =========================================
+       MINIMALIST MONOCHROME SVG ICONS
+       ========================================= */
+    function getIconSvg(type, size = 18) {
+      const icons = {
+        app: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg>`,
+        whatsapp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+        tiktok: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>`,
+        instagram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`,
+        telegram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+        youtube: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>`,
+        globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
+        chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
+        download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`
+      };
+      return icons[type] || icons.globe;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================
+       RENDER PUBLIC HOME VIEW
+       ========================================= */
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', state.profile.theme || 'dark');
+
+      // Profile
+      const avatarEl = document.getElementById('profileAvatar');
+      if (state.profile.avatar) {
+        avatarEl.innerHTML = `<img src="${escapeHtml(state.profile.avatar)}" alt="${escapeHtml(state.profile.name)}" onerror="this.parentElement.textContent='RW'" />`;
+      } else {
+        const initials = (state.profile.name || 'RW').slice(0, 2).toUpperCase();
+        avatarEl.textContent = initials;
+      }
+      document.getElementById('profileName').textContent = state.profile.name || 'ReyzWab';
+      document.getElementById('profileHandle').textContent = state.profile.handle || '@rifkdzue';
+      document.getElementById('profileBio').textContent = state.profile.bio || '';
+      document.getElementById('footerCredit').textContent = `© 2026 ${state.profile.name || 'ReyzWab'}`;
+
+      // Featured App
+      const featuredApp = state.apps.find(a => a.featured) || state.apps[0];
+      const featuredContainer = document.getElementById('featuredContainer');
+      if (featuredApp) {
+        const latest = featuredApp.versions && featuredApp.versions[0];
+        featuredContainer.innerHTML = `
+          <div class="glass-card featured-card" onclick="openAppDetail('${escapeHtml(featuredApp.id)}')">
+            <div class="featured-top">
+              <span class="badge badge-solid">NEW</span>
+              <span class="badge">${escapeHtml(latest ? latest.version : 'v1.0')}</span>
+            </div>
+            <div class="featured-body">
+              <div class="app-icon-box">${getIconSvg('app', 26)}</div>
+              <div class="featured-info">
+                <h3>${escapeHtml(featuredApp.name)}</h3>
+                <p>${escapeHtml(featuredApp.description)}</p>
+              </div>
+            </div>
+            <div class="featured-action">
+              <span>Lihat semua versi & unduh APK</span>
+              ${getIconSvg('chevron', 16)}
+            </div>
+          </div>
+        `;
+      } else {
+        featuredContainer.innerHTML = '';
+      }
+
+      // App List
+      document.getElementById('appCountLabel').textContent = `${state.apps.length} Apps`;
+      const appListEl = document.getElementById('appListContainer');
+      if (state.apps.length === 0) {
+        appListEl.innerHTML = `<div class="glass-card" style="padding:18px;text-align:center;font-size:13px;color:var(--text-muted);">Belum ada aplikasi ditambahkan.</div>`;
+      } else {
+        appListEl.innerHTML = state.apps.map(app => {
+          const latest = app.versions && app.versions[0];
+          const meta = `${escapeHtml(app.category)} • ${latest ? escapeHtml(latest.version) + ' • ' + escapeHtml(latest.size) : 'Belum ada versi'}`;
+          return `
+            <div class="glass-card app-card" onclick="openAppDetail('${escapeHtml(app.id)}')">
+              <div class="app-icon-box" style="width:46px;height:46px;min-width:46px;border-radius:14px;">${getIconSvg('app', 20)}</div>
+              <div class="app-card-content">
+                <div class="app-card-title">
+                  <span>${escapeHtml(app.name)}</span>
+                  ${app.featured ? `<span class="badge" style="padding:2px 7px;font-size:9.5px;">Featured</span>` : ''}
+                </div>
+                <div class="app-card-meta">${meta}</div>
+              </div>
+              <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Social & Channel Links
+      const linkListEl = document.getElementById('linkListContainer');
+      linkListEl.innerHTML = state.links.map(link => `
+        <a class="glass-card link-pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="link-pill-left">
+            ${getIconSvg(link.icon, 20)}
+            <div>
+              <div class="link-pill-title">${escapeHtml(link.title)}</div>
+              ${link.subtitle ? `<div class="link-pill-sub">${escapeHtml(link.subtitle)}</div>` : ''}
+            </div>
+          </div>
+          <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
+        </a>
+      `).join('');
+
+      // Re-render detail view if active
+      if (currentDetailAppId && document.getElementById('detailView').classList.contains('active')) {
+        renderAppDetail(currentDetailAppId);
+      }
+    }
+
+    /* =========================================
+       APP DETAIL VIEW
+       ========================================= */
+    function openAppDetail(appId) {
+      currentDetailAppId = appId;
+      renderAppDetail(appId);
+      document.getElementById('homeView').classList.remove('active');
+      document.getElementById('detailView').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome() {
+      currentDetailAppId = null;
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('homeView').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAppDetail(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) {
+        showHome();
+        return;
+      }
+      const versions = app.versions || [];
+      const latest = versions[0];
+
+      document.getElementById('detailCategoryBadge').textContent = app.category || 'Aplikasi';
+      document.getElementById('detailHeroContent').innerHTML = `
+        <div class="detail-hero-head">
+          <div class="app-icon-box lg">${getIconSvg('app', 30)}</div>
+          <div>
+            <h2 class="detail-title">${escapeHtml(app.name)}</h2>
+            <div class="detail-sub">oleh ${escapeHtml(app.developer || 'ReyzWab')}</div>
+          </div>
+        </div>
+        <div class="detail-stats">
+          <div class="stat-box">
+            <div class="stat-label">Versi Terbaru</div>
+            <div class="stat-value">${escapeHtml(latest ? latest.version : '-')}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ukuran File</div>
+            <div class="stat-value">${escapeHtml(latest ? latest.size : '-')}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Rilis</div>
+            <div class="stat-value">${versions.length}</div>
+          </div>
+        </div>
+        <p class="detail-desc">${escapeHtml(app.description)}</p>
+        ${latest ? `
+          <a class="btn btn-primary btn-full" href="${escapeHtml(latest.url)}" target="_blank" rel="noopener noreferrer">
+            ${getIconSvg('download', 17)}
+            <span>Download Versi Terbaru (${escapeHtml(latest.version)} .APK)</span>
+          </a>
+        ` : `<button class="btn btn-full" disabled>Belum ada file APK tersedia</button>`}
+      `;
+
+      document.getElementById('versionCountLabel').textContent = `${versions.length} Versi`;
+      const vList = document.getElementById('versionListContainer');
+      if (versions.length === 0) {
+        vList.innerHTML = `<div class="glass-card version-card" style="text-align:center;font-size:13px;color:var(--text-muted);">Belum ada riwayat versi.</div>`;
+      } else {
+        vList.innerHTML = versions.map((v, idx) => `
+          <div class="glass-card version-card">
+            <div class="version-head">
+              <div>
+                <div class="version-num">
+                  <span>${escapeHtml(v.version)}</span>
+                  ${idx === 0 ? `<span class="badge badge-solid" style="padding:2px 8px;font-size:9.5px;">Terbaru</span>` : ''}
+                </div>
+                <div class="version-date">${escapeHtml(v.date)} • ${escapeHtml(v.size)}</div>
+              </div>
+              <a class="btn btn-sm ${idx === 0 ? 'btn-primary' : ''}" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                ${getIconSvg('download', 14)}
+                <span>Unduh</span>
+              </a>
+            </div>
+            ${v.notes ? `<div class="version-notes">${escapeHtml(v.notes)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    /* =========================================
+       DONATION MODAL
+       ========================================= */
+    function openDonateModal() {
+      const box = document.getElementById('qrisDisplayBox');
+      if (state.donation.qrisImage) {
+        box.innerHTML = `
+          <img src="${escapeHtml(state.donation.qrisImage)}" alt="QRIS ${escapeHtml(state.donation.accountName)}" />
+          <div class="qr-caption">QRIS — ${escapeHtml(state.donation.accountName)}</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Placeholder QRIS">
+            <rect width="120" height="120" fill="#ffffff"/>
+            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
+            <rect x="19" y="19" width="12" height="12" fill="#0f172a"/>
+            <rect x="80" y="10" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
+            <rect x="89" y="19" width="12" height="12" fill="#0f172a"/>
+            <rect x="10" y="80" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
+            <rect x="19" y="89" width="12" height="12" fill="#0f172a"/>
+            <rect x="50" y="14" width="8" height="8" fill="#0f172a"/>
+            <rect x="62" y="22" width="8" height="8" fill="#0f172a"/>
+            <rect x="50" y="34" width="16" height="8" fill="#0f172a"/>
+            <rect x="14" y="52" width="12" height="8" fill="#0f172a"/>
+            <rect x="34" y="50" width="12" height="12" fill="#0f172a"/>
+            <rect x="54" y="50" width="12" height="12" fill="#0f172a"/>
+            <rect x="74" y="52" width="10" height="10" fill="#0f172a"/>
+            <rect x="92" y="50" width="14" height="8" fill="#0f172a"/>
+            <rect x="50" y="72" width="10" height="18" fill="#0f172a"/>
+            <rect x="68" y="74" width="12" height="10" fill="#0f172a"/>
+            <rect x="88" y="70" width="18" height="12" fill="#0f172a"/>
+            <rect x="66" y="92" width="18" height="14" fill="#0f172a"/>
+            <rect x="92" y="90" width="14" height="16" fill="#0f172a"/>
+          </svg>
+          <div class="qr-caption">QRIS Placeholder — Upload QRIS asli di Panel Admin</div>
+        `;
+      }
+
+      document.getElementById('donateDanaNum').textContent = state.donation.dana || '-';
+      document.getElementById('donateGopayNum').textContent = state.donation.gopay || '-';
+      document.getElementById('donateAccountName1').textContent = `a.n. ${state.donation.accountName || 'ReyzWab'}`;
+      document.getElementById('donateAccountName2').textContent = `a.n. ${state.donation.accountName || 'ReyzWab'}`;
+      openModal('donateModal');
+    }
+
+    function switchDonateTab(tab) {
+      document.getElementById('donateTabQris').classList.toggle('active', tab === 'qris');
+      document.getElementById('donateTabEwallet').classList.toggle('active', tab === 'ewallet');
+      document.getElementById('donateQrisPanel').classList.toggle('hidden', tab !== 'qris');
+      document.getElementById('donateEwalletPanel').classList.toggle('hidden', tab !== 'ewallet');
+    }
+
+    function openOrSaveQris() {
+      if (state.donation.qrisImage) {
+        const a = document.createElement('a');
+        a.href = state.donation.qrisImage;
+        a.download = 'QRIS-ReyzWab.png';
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Membuka / menyimpan gambar QRIS');
+      } else {
+        showToast('Upload gambar QRIS asli terlebih dahulu di Panel Admin');
+      }
+    }
+
+    /* =========================================
+       ADMIN LOGIN & DASHBOARD
+       ========================================= */
+    function openAdminLogin() {
+      document.getElementById('adminPinInput').value = '';
+      openModal('adminLoginModal');
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 120);
+    }
+
+    function verifyAdminPin() {
+      const input = document.getElementById('adminPinInput').value.trim();
+      if (input === String(state.profile.pin || '1234')) {
+        closeModal('adminLoginModal');
+        populateAdminPanel();
+        openModal('adminPanelModal');
+      } else {
+        showToast('PIN salah. Silakan coba lagi.');
+      }
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('#adminPanelModal .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.atab === tabName);
+      });
+      document.querySelectorAll('.admin-tab-pane').forEach(pane => pane.classList.add('hidden'));
+      document.getElementById(`adminTab-${tabName}`).classList.remove('hidden');
+    }
+
+    function populateAdminPanel() {
+      // Apps
+      renderAdminAppsList();
+      // Links
+      renderAdminLinksList();
+      // Donate
+      document.getElementById('donNameInput').value = state.donation.accountName || '';
+      document.getElementById('donDanaInput').value = state.donation.dana || '';
+      document.getElementById('donGopayInput').value = state.donation.gopay || '';
+      document.getElementById('donQrisUrlInput').value = state.donation.qrisImage && !state.donation.qrisImage.startsWith('data:') ? state.donation.qrisImage : '';
+      // Profile
+      document.getElementById('profNameInput').value = state.profile.name || '';
+      document.getElementById('profHandleInput').value = state.profile.handle || '';
+      document.getElementById('profBioInput').value = state.profile.bio || '';
+      document.getElementById('profAvatarUrlInput').value = state.profile.avatar && !state.profile.avatar.startsWith('data:') ? state.profile.avatar : '';
+      document.getElementById('profThemeInput').value = state.profile.theme || 'dark';
+      document.getElementById('profPinInput').value = state.profile.pin || '1234';
+    }
+
+    /* ----- ADMIN: APPS & VERSIONS ----- */
+    function renderAdminAppsList() {
+      const container = document.getElementById('adminAppsList');
+      if (state.apps.length === 0) {
+        container.innerHTML = `<p class="hint-text">Belum ada aplikasi.</p>`;
+        return;
+      }
+      container.innerHTML = state.apps.map(app => `
+        <div class="admin-item">
+          <div class="admin-item-head">
+            <div>
+              <div class="admin-item-title">${escapeHtml(app.name)} ${app.featured ? '<span class="badge" style="font-size:9px;padding:1px 6px;">Featured</span>' : ''}</div>
+              <div class="admin-item-sub">${escapeHtml(app.category)} • ${(app.versions || []).length} versi</div>
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openVersionManager('${escapeHtml(app.id)}')">Kelola Versi</button>
+            <button type="button" class="btn btn-sm" onclick="editApp('${escapeHtml(app.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteApp('${escapeHtml(app.id)}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveAppForm() {
+      const id = document.getElementById('editAppId').value.trim();
+      const name = document.getElementById('appNameInput').value.trim();
+      const category = document.getElementById('appCategoryInput').value.trim() || 'Apps';
+      const developer = document.getElementById('appDevInput').value.trim() || 'ReyzWab';
+      const featured = document.getElementById('appFeaturedInput').value === 'true';
+      const description = document.getElementById('appDescInput').value.trim();
+
+      if (!name) {
+        showToast('Nama aplikasi wajib diisi');
+        return;
+      }
+
+      if (featured) {
+        state.apps.forEach(a => { a.featured = false; });
+      }
+
+      if (id) {
+        const target = state.apps.find(a => a.id === id);
+        if (target) {
+          target.name = name;
+          target.category = category;
+          target.developer = developer;
+          target.featured = featured;
+          target.description = description;
+        }
+        showToast('Aplikasi diperbarui');
+      } else {
+        state.apps.push({
+          id: 'app-' + Date.now(),
+          name,
+          category,
+          developer,
+          featured,
+          description,
+          versions: []
+        });
+        showToast('Aplikasi baru ditambahkan');
+      }
+
+      saveState();
+      renderAdminAppsList();
+      renderAll();
+      resetAppForm();
+    }
+
+    function editApp(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      document.getElementById('editAppId').value = app.id;
+      document.getElementById('appFormHeading').textContent = `Edit Aplikasi: ${app.name}`;
+      document.getElementById('appNameInput').value = app.name;
+      document.getElementById('appCategoryInput').value = app.category;
+      document.getElementById('appDevInput').value = app.developer;
+      document.getElementById('appFeaturedInput').value = String(!!app.featured);
+      document.getElementById('appDescInput').value = app.description;
+    }
+
+    function deleteApp(appId) {
+      state.apps = state.apps.filter(a => a.id !== appId);
+      if (managingAppId === appId) closeVersionManager();
+      saveState();
+      renderAdminAppsList();
+      renderAll();
+      showToast('Aplikasi dihapus');
+    }
+
+    function resetAppForm() {
+      document.getElementById('editAppId').value = '';
+      document.getElementById('appFormHeading').textContent = 'Tambah Aplikasi Baru';
+      document.getElementById('appNameInput').value = '';
+      document.getElementById('appCategoryInput').value = '';
+      document.getElementById('appDevInput').value = 'ReyzWab';
+      document.getElementById('appFeaturedInput').value = 'false';
+      document.getElementById('appDescInput').value = '';
+    }
+
+    function openVersionManager(appId) {
+      managingAppId = appId;
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      document.getElementById('vmAppName').textContent = app.name;
+      document.getElementById('versionManagerBox').classList.remove('hidden');
+      renderVersionManagerList();
+    }
+
+    function closeVersionManager() {
+      managingAppId = null;
+      document.getElementById('versionManagerBox').classList.add('hidden');
+    }
+
+    function renderVersionManagerList() {
+      const app = state.apps.find(a => a.id === managingAppId);
+      const container = document.getElementById('vmVersionList');
+      if (!app || !app.versions || app.versions.length === 0) {
+        container.innerHTML = `<p class="hint-text">Belum ada versi APK.</p>`;
+        return;
+      }
+      container.innerHTML = app.versions.map(v => `
+        <div class="admin-item">
+          <div class="admin-item-head">
+            <div>
+              <div class="admin-item-title">${escapeHtml(v.version)} • ${escapeHtml(v.size)}</div>
+              <div class="admin-item-sub">${escapeHtml(v.date)}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteVersion('${escapeHtml(v.id)}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addVersionToApp() {
+      const app = state.apps.find(a => a.id === managingAppId);
+      if (!app) return;
+      const version = document.getElementById('verNumInput').value.trim();
+      const size = document.getElementById('verSizeInput').value.trim() || '-';
+      const date = document.getElementById('verDateInput').value.trim() || 'Hari ini';
+      const url = document.getElementById('verUrlInput').value.trim() || '#';
+      const notes = document.getElementById('verNotesInput').value.trim();
+
+      if (!version) {
+        showToast('Nomor versi wajib diisi');
+        return;
+      }
+
+      if (!app.versions) app.versions = [];
+      app.versions.unshift({
+        id: 'ver-' + Date.now(),
+        version,
+        size,
+        date,
+        url,
+        notes
+      });
+
+      document.getElementById('verNumInput').value = '';
+      document.getElementById('verSizeInput').value = '';
+      document.getElementById('verDateInput').value = '';
+      document.getElementById('verUrlInput').value = '';
+      document.getElementById('verNotesInput').value = '';
+
+      saveState();
+      renderVersionManagerList();
+      renderAdminAppsList();
+      renderAll();
+      showToast(`Versi ${version} ditambahkan`);
+    }
+
+    function deleteVersion(verId) {
+      const app = state.apps.find(a => a.id === managingAppId);
+      if (!app) return;
+      app.versions = (app.versions || []).filter(v => v.id !== verId);
+      saveState();
+      renderVersionManagerList();
+      renderAdminAppsList();
+      renderAll();
+      showToast('Versi dihapus');
+    }
+
+    /* ----- ADMIN: LINKS ----- */
+    function renderAdminLinksList() {
+      const container = document.getElementById('adminLinksList');
+      if (state.links.length === 0) {
+        container.innerHTML = `<p class="hint-text">Belum ada link.</p>`;
+        return;
+      }
+      container.innerHTML = state.links.map((link, idx) => `
+        <div class="admin-item">
+          <div class="admin-item-head">
+            <div>
+              <div class="admin-item-title">${escapeHtml(link.title)}</div>
+              <div class="admin-item-sub">${escapeHtml(link.url)}</div>
+            </div>
+          </div>
+          <div class="admin-actions">
+            ${idx > 0 ? `<button type="button" class="btn btn-sm" onclick="moveLink(${idx}, -1)">Naik</button>` : ''}
+            ${idx < state.links.length - 1 ? `<button type="button" class="btn btn-sm" onclick="moveLink(${idx}, 1)">Turun</button>` : ''}
+            <button type="button" class="btn btn-sm" onclick="editLink('${escapeHtml(link.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteLink('${escapeHtml(link.id)}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveLink(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.links.length) return;
+      [state.links[idx], state.links[target]] = [state.links[target], state.links[idx]];
+      saveState();
+      renderAdminLinksList();
+      renderAll();
+    }
+
+    function saveLinkForm() {
+      const id = document.getElementById('editLinkId').value.trim();
+      const title = document.getElementById('linkTitleInput').value.trim();
+      const subtitle = document.getElementById('linkSubInput').value.trim();
+      const url = document.getElementById('linkUrlInput').value.trim();
+      const icon = document.getElementById('linkIconInput').value;
+
+      if (!title || !url) {
+        showToast('Judul dan URL wajib diisi');
+        return;
+      }
+
+      if (id) {
+        const target = state.links.find(l => l.id === id);
+        if (target) {
+          target.title = title;
+          target.subtitle = subtitle;
+          target.url = url;
+          target.icon = icon;
+        }
+        showToast('Link diperbarui');
+      } else {
+        state.links.push({ id: 'lnk-' + Date.now(), title, subtitle, url, icon });
+        showToast('Link baru ditambahkan');
+      }
+
+      saveState();
+      renderAdminLinksList();
+      renderAll();
+      resetLinkForm();
+    }
+
+    function editLink(id) {
+      const link = state.links.find(l => l.id === id);
+      if (!link) return;
+      document.getElementById('editLinkId').value = link.id;
+      document.getElementById('linkFormHeading').textContent = `Edit Link: ${link.title}`;
+      document.getElementById('linkTitleInput').value = link.title;
+      document.getElementById('linkSubInput').value = link.subtitle || '';
+      document.getElementById('linkUrlInput').value = link.url;
+      document.getElementById('linkIconInput').value = link.icon || 'globe';
+    }
+
+    function deleteLink(id) {
+      state.links = state.links.filter(l => l.id !== id);
+      saveState();
+      renderAdminLinksList();
+      renderAll();
+      showToast('Link dihapus');
+    }
+
+    function resetLinkForm() {
+      document.getElementById('editLinkId').value = '';
+      document.getElementById('linkFormHeading').textContent = 'Tambah Link / Saluran';
+      document.getElementById('linkTitleInput').value = '';
+      document.getElementById('linkSubInput').value = '';
+      document.getElementById('linkUrlInput').value = '';
+      document.getElementById('linkIconInput').value = 'whatsapp';
+    }
+
+    /* ----- ADMIN: DONATE ----- */
+    function handleQrisUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.donation.qrisImage = e.target.result;
+        saveState();
+        showToast('Gambar QRIS siap digunakan!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDonationSettings() {
+      state.donation.accountName = document.getElementById('donNameInput').value.trim();
+      state.donation.dana = document.getElementById('donDanaInput').value.trim();
+      state.donation.gopay = document.getElementById('donGopayInput').value.trim();
+      const qrisUrl = document.getElementById('donQrisUrlInput').value.trim();
+      if (qrisUrl) {
+        state.donation.qrisImage = qrisUrl;
+      }
+      saveState();
+      showToast('Pengaturan donasi disimpan');
+    }
+
+    /* ----- ADMIN: PROFILE & THEME ----- */
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.profile.avatar = e.target.result;
+        saveState();
+        renderAll();
+        showToast('Foto profil diperbarui');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileSettings() {
+      state.profile.name = document.getElementById('profNameInput').value.trim() || 'ReyzWab';
+      state.profile.handle = document.getElementById('profHandleInput').value.trim() || '@rifkdzue';
+      state.profile.bio = document.getElementById('profBioInput').value.trim();
+      const avatarUrl = document.getElementById('profAvatarUrlInput').value.trim();
+      if (avatarUrl) {
+        state.profile.avatar = avatarUrl;
+      }
+      state.profile.theme = document.getElementById('profThemeInput').value;
+      const newPin = document.getElementById('profPinInput').value.trim();
+      if (newPin.length >= 4) {
+        state.profile.pin = newPin;
+      }
+      saveState();
+      renderAll();
+      showToast('Profil & tema berhasil disimpan');
+    }
+
+    /* ----- ADMIN: BACKUP (EXPORT / IMPORT JSON) ----- */
+    function exportDataJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File data.json berhasil diunduh');
+    }
+
+    function importDataJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.profile && Array.isArray(parsed.apps)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            populateAdminPanel();
+            showToast('Data berhasil diimpor!');
+          } else {
+            showToast('Format data.json tidak valid');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file JSON');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetAllData() {
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      renderAll();
+      populateAdminPanel();
+      showToast('Data dikembalikan ke bawaan');
+    }
+
+    /* =========================================
+       UTILITIES (MODALS, CLIPBOARD, TOAST)
+       ========================================= */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function handleBackdropClick(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    function copyText(text, successMsg = 'Berhasil disalin!') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Gagal menyalin teks');
+      }
+      temp.remove();
+    }
+
+    function copyCurrentUrl() {
+      copyText(window.location.href, 'Link web berhasil disalin!');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // Init App
+    renderAll();
+  </script>
+</body>
+</html>
