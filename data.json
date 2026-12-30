@@ -1,0 +1,72 @@
+{
+  "profile": {
+    "name": "ReyzWab",
+    "handle": "@rifkdzue",
+    "bio": "Pusat aplikasi Android buatan sendiri, arsip versi APK terbaru, dan saluran resmi.",
+    "avatar": "",
+    "taglines": [
+      "Kebutuhan jadi satu",
+      "semua ada disini",
+      "bentuk otot? WashOut+ sedia membantu!"
+    ],
+    "theme": "dark",
+    "wallpaper": "aurora",
+    "customWallpaper": "",
+    "pin": "rifki02112010reyzml"
+  },
+  "donation": {
+    "accountName": "ReyzWab Creator",
+    "qrisImage": "",
+    "qrList": [
+      {
+        "id": "qr-dana",
+        "method": "DANA",
+        "note": "Scan lewat aplikasi DANA",
+        "image": ""
+      },
+      {
+        "id": "qr-gopay",
+        "method": "GoPay",
+        "note": "Scan lewat aplikasi GoPay",
+        "image": ""
+      },
+      {
+        "id": "qr-qris",
+        "method": "QRIS",
+        "note": "Mendukung semua e-wallet & m-banking",
+        "image": ""
+      }
+    ]
+  },
+  "apps": [],
+  "links": [
+    {
+      "id": "lnk-wa",
+      "title": "Saluran WhatsApp",
+      "subtitle": "Info update APK terbaru",
+      "url": "https://whatsapp.com/channel/",
+      "icon": "whatsapp"
+    },
+    {
+      "id": "lnk-tt",
+      "title": "TikTok",
+      "subtitle": "@rifkdzue",
+      "url": "https://www.tiktok.com/@rifkdzue",
+      "icon": "tiktok"
+    },
+    {
+      "id": "lnk-ig",
+      "title": "Instagram",
+      "subtitle": "Karya visual & preview desain",
+      "url": "https://www.instagram.com/",
+      "icon": "instagram"
+    },
+    {
+      "id": "lnk-tg",
+      "title": "Channel Telegram",
+      "subtitle": "Arsip mirror file APK",
+      "url": "https://t.me/",
+      "icon": "telegram"
+    }
+  ]
+}
