@@ -769,6 +769,54 @@
       margin: 0 auto; display: block; object-fit: contain;
     }
     .qr-caption { font-size: 12px; font-weight: 600; color: #334155; margin-top: 8px; }
+    .qr-placeholder-box {
+      width: 204px;
+      height: 204px;
+      max-width: 100%;
+      margin: 0 auto;
+      border: 2px dashed rgba(15, 23, 42, 0.25);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 8px;
+      color: #475569;
+      background: #f8fafc;
+    }
+    .qr-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--input-bg);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .qr-tabs::-webkit-scrollbar { display: none; }
+    .qr-tab-btn {
+      flex: 1 0 auto;
+      min-width: 72px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: var(--ease);
+      white-space: nowrap;
+    }
+    .qr-tab-btn:hover { color: var(--text-primary); }
+    .qr-tab-btn.active {
+      background: var(--accent-solid);
+      color: var(--accent-text);
+    }
 
     /* Forms */
     .form-group { margin-bottom: 12px; }
@@ -794,6 +842,48 @@
     }
     .form-textarea { min-height: 76px; resize: vertical; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* PIN Input Group with Eye Toggle & One-Tap Paste */
+    .pin-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pin-field-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .pin-field-wrap .form-input {
+      padding-right: 42px;
+    }
+    .pin-eye-btn {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--ease);
+    }
+    .pin-eye-btn:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+    }
+    .pin-paste-btn {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
 
     .admin-item {
       background: var(--input-bg);
@@ -925,7 +1015,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-            <span>Donasi QRIS</span>
+            <span>Donasi</span>
           </button>
         </div>
       </div>
@@ -951,7 +1041,7 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
         </svg>
-        <span>Dukung Kreator via QRIS</span>
+        <span>Dukung Kreator</span>
       </button>
 
       <footer class="footer">
@@ -1027,35 +1117,35 @@
       <button type="button" class="btn btn-danger btn-full btn-sm" onclick="clearCustomWallpaper()">Hapus Gambar Latar Kustom</button>
     </div>
   </div>
-
-  <!-- ==================== DONATION MODAL (QRIS ONLY) ==================== -->
+  <!-- ==================== DONATION MODAL (MULTI-QR) ==================== -->
   <div id="donateModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'donateModal')">
     <div class="modal-sheet" style="max-width: 390px;">
       <div class="modal-header">
-        <h2 class="modal-title">Dukung Kreator via QRIS</h2>
+        <h2 class="modal-title">Dukung Kreator</h2>
         <button type="button" class="icon-btn" onclick="closeModal('donateModal')" aria-label="Tutup">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
 
+      <div class="qr-tabs" id="qrTabsContainer"></div>
       <div class="qr-wrapper" id="qrisDisplayBox"></div>
-      <p class="hint-text" style="text-align: center; margin-bottom: 14px;">
-        Mendukung DANA, GoPay, OVO, ShopeePay, &amp; Mobile Banking
+      <p class="hint-text" id="qrNoteText" style="text-align: center; margin-bottom: 14px;">
+        Pilih metode pembayaran di atas untuk melihat kode QR.
       </p>
-      <button type="button" class="btn btn-primary btn-full" onclick="openOrSaveQris()">
+      <button type="button" class="btn btn-primary btn-full" id="downloadQrBtn" onclick="openOrSaveQris()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        <span>Download Gambar QRIS</span>
+        <span id="downloadQrBtnLabel">Unduh QR</span>
       </button>
     </div>
   </div>
 
   <!-- ==================== ADMIN LOGIN MODAL ("Redem info admin") ==================== -->
   <div id="adminLoginModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'adminLoginModal')">
-    <div class="modal-sheet" style="max-width: 360px;">
+    <div class="modal-sheet" style="max-width: 380px;">
       <div class="modal-header">
         <h2 class="modal-title">Redem info admin</h2>
         <button type="button" class="icon-btn" onclick="closeModal('adminLoginModal')" aria-label="Tutup">
@@ -1064,7 +1154,33 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="adminPinInput">Masukkan Kode / PIN Rahasia</label>
-        <input type="password" id="adminPinInput" class="form-input" placeholder="Ketik kode akses..." onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+        <div class="pin-input-row">
+          <div class="pin-field-wrap">
+            <input
+              type="password"
+              id="adminPinInput"
+              class="form-input"
+              inputmode="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ketik atau tempel kode..."
+              onkeydown="if(event.key==='Enter') verifyAdminPin()"
+            />
+            <button type="button" class="pin-eye-btn" id="togglePinEyeBtn" onclick="togglePinVisibility()" aria-label="Tampilkan atau sembunyikan PIN" title="Tampilkan / Sembunyikan PIN">
+              <svg id="pinEyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="btn pin-paste-btn" onclick="pasteAdminPin()" title="Tempel dari Papan Klip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+            <span>Tempel</span>
+          </button>
+        </div>
       </div>
       <button type="button" class="btn btn-primary btn-full" onclick="verifyAdminPin()">Verifikasi</button>
     </div>
@@ -1083,7 +1199,7 @@
       <div class="tab-bar">
         <button type="button" class="tab-btn active" data-atab="apps" onclick="switchAdminTab('apps')">Aplikasi</button>
         <button type="button" class="tab-btn" data-atab="links" onclick="switchAdminTab('links')">Link</button>
-        <button type="button" class="tab-btn" data-atab="donate" onclick="switchAdminTab('donate')">QRIS</button>
+        <button type="button" class="tab-btn" data-atab="donate" onclick="switchAdminTab('donate')">Donasi / Multi-QR</button>
         <button type="button" class="tab-btn" data-atab="profile" onclick="switchAdminTab('profile')">Profil</button>
         <button type="button" class="tab-btn" data-atab="backup" onclick="switchAdminTab('backup')">Backup</button>
       </div>
@@ -1177,41 +1293,41 @@
               <option value="whatsapp">WhatsApp</option>
               <option value="tiktok">TikTok</option>
               <option value="instagram">Instagram</option>
-              <option value="telegram">Telegram</option>
-              <option value="youtube">YouTube</option>
-              <option value="globe">Web</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Subjudul</label>
-          <input type="text" id="linkSubInput" class="form-input" placeholder="Info update terbaru" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">URL</label>
-          <input type="url" id="linkUrlInput" class="form-input" placeholder="https://..." />
-        </div>
-        <div class="form-row">
-          <button type="button" class="btn btn-primary" onclick="saveLinkForm()">Simpan Link</button>
-          <button type="button" class="btn" onclick="resetLinkForm()">Reset</button>
-        </div>
-      </div>
-
-      <!-- TAB: DONATE (QRIS ONLY) -->
+      <!-- TAB: DONATE / MULTI-QR -->
       <div id="adminTab-donate" class="admin-tab-pane hidden">
         <div class="form-group">
-          <label class="form-label">Nama Merchant / Pemilik QRIS</label>
-          <input type="text" id="donNameInput" class="form-input" placeholder="ReyzWab Creator" />
+          <label class="form-label">Nama Pemilik / Kreator</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="donNameInput" class="form-input" placeholder="ReyzWab Creator" />
+            <button type="button" class="btn btn-sm btn-primary" style="flex-shrink:0;" onclick="saveDonationOwnerName()">Simpan</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="font-size: 14px;">Daftar Metode QR</h3>
+          <button type="button" class="btn btn-sm btn-primary" onclick="resetQrForm(true)">+ Tambah QR</button>
+        </div>
+        <div id="adminQrList"></div>
+        <div class="divider"></div>
+        <h3 style="font-size: 14px; margin-bottom: 10px;" id="qrFormHeading">Tambah QR Baru</h3>
+        <input type="hidden" id="editQrId" />
+        <div class="form-group">
+          <label class="form-label">Nama Metode (contoh: DANA, GoPay, OVO, ShopeePay, QRIS)</label>
+          <input type="text" id="qrMethodInput" class="form-input" placeholder="DANA" />
         </div>
         <div class="form-group">
-          <label class="form-label">URL Gambar QRIS</label>
-          <input type="url" id="donQrisUrlInput" class="form-input" placeholder="https://..." />
+          <label class="form-label">Catatan Singkat</label>
+          <input type="text" id="qrNoteInput" class="form-input" placeholder="Scan lewat aplikasi DANA" />
         </div>
         <div class="form-group">
-          <label class="form-label">Upload Gambar QRIS dari HP</label>
-          <input type="file" class="form-input" accept="image/*" onchange="handleQrisUpload(event)" />
+          <label class="form-label">Upload Gambar QR dari HP (disimpan base64)</label>
+          <input type="file" id="qrFileInput" class="form-input" accept="image/*" onchange="handleQrImageUpload(event)" />
+          <div id="qrUploadPreview" class="hint-text" style="margin-top:6px;"></div>
         </div>
-        <button type="button" class="btn btn-primary btn-full" onclick="saveDonationSettings()">Simpan QRIS</button>
+        <div class="form-row">
+          <button type="button" class="btn btn-primary" onclick="saveQrForm()">Simpan QR</button>
+          <button type="button" class="btn" onclick="resetQrForm()">Reset</button>
+        </div>
       </div>
 
       <!-- TAB: PROFILE -->
@@ -1306,7 +1422,12 @@
       },
       donation: {
         accountName: 'ReyzWab Creator',
-        qrisImage: ''
+        qrisImage: '',
+        qrList: [
+          { id: 'qr-dana', method: 'DANA', note: 'Scan lewat aplikasi DANA', image: '' },
+          { id: 'qr-gopay', method: 'GoPay', note: 'Scan lewat aplikasi GoPay', image: '' },
+          { id: 'qr-qris', method: 'QRIS', note: 'Mendukung semua e-wallet & m-banking', image: '' }
+        ]
       },
       apps: [],
       links: [
@@ -1321,13 +1442,23 @@
     let currentDetailAppId = null;
     let managingAppId = null;
     let taglineIdx = 0;
+    let activeQrId = null;
+    let tempQrImageData = '';
 
     function mergeWithDefaults(parsed) {
+      const mergedDonation = { ...DEFAULT_DATA.donation, ...(parsed.donation || {}) };
+      if (!Array.isArray(mergedDonation.qrList)) {
+        mergedDonation.qrList = structuredClone(DEFAULT_DATA.donation.qrList);
+        if (mergedDonation.qrisImage) {
+          const qrisEntry = mergedDonation.qrList.find(q => q.method.toUpperCase() === 'QRIS');
+          if (qrisEntry) qrisEntry.image = mergedDonation.qrisImage;
+        }
+      }
       return {
         ...structuredClone(DEFAULT_DATA),
         ...parsed,
         profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
-        donation: { ...DEFAULT_DATA.donation, ...(parsed.donation || {}) },
+        donation: mergedDonation,
         apps: Array.isArray(parsed.apps) ? parsed.apps : structuredClone(DEFAULT_DATA.apps),
         links: Array.isArray(parsed.links) ? parsed.links : structuredClone(DEFAULT_DATA.links)
       };
@@ -1368,370 +1499,167 @@
     }
 
     /* ============================================================
-       ROTATING TAGLINE (Every 3 Seconds)
+       DONATION MODAL (MULTI-QR)
        ============================================================ */
-    function startTaglineRotation() {
-      const el = document.getElementById('rotatingTagline');
-      const getList = () => (Array.isArray(state.profile.taglines) && state.profile.taglines.length > 0)
-        ? state.profile.taglines
-        : DEFAULT_TAGLINES;
-
-      el.textContent = getList()[0];
-      setInterval(() => {
-        const list = getList();
-        el.classList.add('fade-out');
-        setTimeout(() => {
-          taglineIdx = (taglineIdx + 1) % list.length;
-          el.textContent = list[taglineIdx];
-          el.classList.remove('fade-out');
-          el.classList.add('fade-in-prep');
-          void el.offsetWidth;
-          el.classList.remove('fade-in-prep');
-        }, 420);
-      }, 3000);
-    }
-
-    /* ============================================================
-       ANIMATED PARTICLES
-       ============================================================ */
-    function initParticles() {
-      const wrap = document.getElementById('particlesContainer');
-      wrap.innerHTML = '';
-      for (let i = 0; i < 18; i++) {
-        const p = document.createElement('span');
-        p.className = 'particle';
-        const size = (Math.random() * 2.5 + 1.5).toFixed(1);
-        p.style.width = `${size}px`;
-        p.style.height = `${size}px`;
-        p.style.left = `${(Math.random() * 100).toFixed(1)}%`;
-        p.style.animationDuration = `${(Math.random() * 14 + 12).toFixed(1)}s`;
-        p.style.animationDelay = `-${(Math.random() * 18).toFixed(1)}s`;
-        wrap.appendChild(p);
+    function getQrList() {
+      if (!state.donation || !Array.isArray(state.donation.qrList)) {
+        state.donation = state.donation || {};
+        state.donation.qrList = structuredClone(DEFAULT_DATA.donation.qrList);
       }
+      return state.donation.qrList;
     }
 
-    /* ============================================================
-       ICONS (Minimalist Monochrome SVG)
-       ============================================================ */
-    function getIconSvg(type, size = 18) {
-      const icons = {
-        app: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg>`,
-        whatsapp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
-        tiktok: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>`,
-        instagram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`,
-        telegram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
-        youtube: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>`,
-        globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
-        chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
-        download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`
-      };
-      return icons[type] || icons.globe;
-    }
-
-    function escapeHtml(str = '') {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* ============================================================
-       KEBAB MENU, THEME & WALLPAPER
-       ============================================================ */
-    function toggleKebabMenu(e) {
-      e.stopPropagation();
-      document.getElementById('kebabMenu').classList.toggle('open');
-    }
-    function closeKebabMenu() {
-      document.getElementById('kebabMenu').classList.remove('open');
-    }
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.topbar-right')) closeKebabMenu();
-    });
-
-    function toggleTheme() {
-      state.profile.theme = state.profile.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      applyAppearance();
-      showToast(state.profile.theme === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif');
-    }
-
-    function setWallpaper(preset) {
-      state.profile.wallpaper = preset;
-      if (preset === 'paper') state.profile.theme = 'light';
-      saveState();
-      applyAppearance();
-      showToast('Wallpaper diperbarui');
-    }
-
-    function handleCustomWallpaperUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        state.profile.customWallpaper = e.target.result;
-        saveState();
-        applyAppearance();
-        showToast('Gambar latar kustom diterapkan');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearCustomWallpaper() {
-      state.profile.customWallpaper = '';
-      saveState();
-      applyAppearance();
-      showToast('Gambar latar kustom dihapus');
-    }
-
-    function openWallpaperModal() {
-      applyAppearance();
-      openModal('wallpaperModal');
-    }
-
-    function applyAppearance() {
-      const html = document.documentElement;
-      html.setAttribute('data-theme', state.profile.theme || 'dark');
-      html.setAttribute('data-wallpaper', state.profile.wallpaper || 'aurora');
-
-      const img = document.getElementById('customWallpaperImg');
-      if (state.profile.customWallpaper) {
-        img.src = state.profile.customWallpaper;
-        img.classList.add('active');
-      } else {
-        img.removeAttribute('src');
-        img.classList.remove('active');
-      }
-
-      document.querySelectorAll('.wp-card[data-wp]').forEach(card => {
-        card.classList.toggle('active', card.dataset.wp === state.profile.wallpaper);
-      });
-
-      const themeLabel = document.getElementById('themeMenuLabel');
-      if (themeLabel) {
-        themeLabel.textContent = state.profile.theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
-      }
-    }
-
-    /* ============================================================
-       RENDER HOME & DETAIL VIEWS
-       ============================================================ */
-    function renderAll() {
-      applyAppearance();
-
-      const avatarEl = document.getElementById('profileAvatar');
-      if (state.profile.avatar) {
-        avatarEl.innerHTML = `<img src="${escapeHtml(state.profile.avatar)}" alt="${escapeHtml(state.profile.name)}" onerror="this.parentElement.textContent='RE'" />`;
-      } else {
-        avatarEl.textContent = (state.profile.name || 'RE').slice(0, 2).toUpperCase();
-      }
-      document.getElementById('profileName').textContent = state.profile.name || 'ReyzWab';
-      document.getElementById('profileHandle').textContent = state.profile.handle || '@rifkdzue';
-      document.getElementById('profileBio').textContent = state.profile.bio || '';
-      document.getElementById('footerCredit').textContent = `© 2026 ${state.profile.name || 'ReyzWab'}`;
-
-      // Featured Card
-      const featuredApp = state.apps.find(a => a.featured) || state.apps[0];
-      const featuredEl = document.getElementById('featuredContainer');
-      if (featuredApp) {
-        const latest = featuredApp.versions && featuredApp.versions[0];
-        featuredEl.innerHTML = `
-          <div class="glass-card featured-card" onclick="openAppDetail('${escapeHtml(featuredApp.id)}')">
-            <div class="featured-top">
-              <span class="badge badge-solid">Featured</span>
-              <span class="badge">${escapeHtml(latest ? latest.version : 'v1.0')}</span>
-            </div>
-            <div class="featured-body">
-              <div class="app-icon-box">${getIconSvg('app', 26)}</div>
-              <div class="featured-info">
-                <h3>${escapeHtml(featuredApp.name)}</h3>
-                <p>${escapeHtml(featuredApp.description)}</p>
-              </div>
-            </div>
-            <div class="featured-footer">
-              <span>Lihat semua versi & unduh APK</span>
-              ${getIconSvg('chevron', 16)}
-            </div>
-          </div>
-        `;
-      } else {
-        featuredEl.innerHTML = '';
-      }
-
-      // App List
-      document.getElementById('appCountLabel').textContent = `${state.apps.length} Apps`;
-      const appListEl = document.getElementById('appListContainer');
-      if (state.apps.length === 0) {
-        appListEl.innerHTML = `
-          <div class="glass-card" style="padding: 26px 18px; text-align: center; border-radius: var(--radius-lg);">
-            <div style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--badge-bg);border:1px solid var(--glass-border);margin-bottom:10px;color:var(--text-secondary);">
-              ${getIconSvg('app', 22)}
-            </div>
-            <div style="font-size:14.5px;font-weight:600;color:var(--text-primary);">Belum ada aplikasi yang ditambahkan</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Pantau terus update terbaru dari ReyzWab.</div>
-          </div>
-        `;
-      } else {
-        appListEl.innerHTML = state.apps.map(app => {
-          const latest = app.versions && app.versions[0];
-          const meta = `${escapeHtml(app.category)} • ${latest ? escapeHtml(latest.version) + ' • ' + escapeHtml(latest.size) : 'Belum ada versi'}`;
-          return `
-            <div class="glass-card app-card" onclick="openAppDetail('${escapeHtml(app.id)}')">
-              <div class="app-icon-box" style="width:46px;height:46px;min-width:46px;border-radius:14px;">${getIconSvg('app', 20)}</div>
-              <div class="app-card-content">
-                <div class="app-card-title">
-                  <span>${escapeHtml(app.name)}</span>
-                  ${app.featured ? `<span class="badge" style="padding:2px 7px;font-size:9px;">Featured</span>` : ''}
-                </div>
-                <div class="app-card-meta">${meta}</div>
-              </div>
-              <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Links
-      document.getElementById('linkListContainer').innerHTML = state.links.map(link => `
-        <a class="glass-card link-pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="link-pill-left">
-            ${getIconSvg(link.icon, 20)}
-            <div>
-              <div class="link-pill-title">${escapeHtml(link.title)}</div>
-              ${link.subtitle ? `<div class="link-pill-sub">${escapeHtml(link.subtitle)}</div>` : ''}
-            </div>
-          </div>
-          <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
-        </a>
-      `).join('');
-
-      if (currentDetailAppId && document.getElementById('detailView').classList.contains('active')) {
-        renderAppDetail(currentDetailAppId);
-      }
-    }
-
-    function openAppDetail(appId) {
-      currentDetailAppId = appId;
-      renderAppDetail(appId);
-      document.getElementById('homeView').classList.remove('active');
-      document.getElementById('detailView').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showHome() {
-      currentDetailAppId = null;
-      document.getElementById('detailView').classList.remove('active');
-      document.getElementById('homeView').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderAppDetail(appId) {
-      const app = state.apps.find(a => a.id === appId);
-      if (!app) return showHome();
-      const versions = app.versions || [];
-      const latest = versions[0];
-
-      document.getElementById('detailCategoryBadge').textContent = app.category || 'Aplikasi';
-      document.getElementById('detailHeroContent').innerHTML = `
-        <div class="detail-hero-head">
-          <div class="app-icon-box lg">${getIconSvg('app', 30)}</div>
-          <div>
-            <h2 class="detail-title">${escapeHtml(app.name)}</h2>
-            <div class="detail-sub">oleh ${escapeHtml(app.developer || 'ReyzWab')}</div>
-          </div>
-        </div>
-        <div class="detail-stats">
-          <div class="stat-box"><div class="stat-label">Versi Terbaru</div><div class="stat-value">${escapeHtml(latest ? latest.version : '-')}</div></div>
-          <div class="stat-box"><div class="stat-label">Ukuran</div><div class="stat-value">${escapeHtml(latest ? latest.size : '-')}</div></div>
-          <div class="stat-box"><div class="stat-label">Total Rilis</div><div class="stat-value">${versions.length}</div></div>
-        </div>
-        <p class="detail-desc">${escapeHtml(app.description)}</p>
-        ${latest ? `
-          <a class="btn btn-primary btn-full" href="${escapeHtml(latest.url)}" target="_blank" rel="noopener noreferrer">
-            ${getIconSvg('download', 17)}
-            <span>Download Versi Terbaru (${escapeHtml(latest.version)})</span>
-          </a>
-        ` : `<button class="btn btn-full" disabled>Belum ada file APK</button>`}
-      `;
-
-      document.getElementById('versionCountLabel').textContent = `${versions.length} Versi`;
-      document.getElementById('versionListContainer').innerHTML = versions.map((v, idx) => `
-        <div class="glass-card version-card">
-          <div class="version-head">
-            <div>
-              <div class="version-num">
-                <span>${escapeHtml(v.version)}</span>
-                ${idx === 0 ? `<span class="badge badge-solid" style="padding:2px 8px;font-size:9px;">Terbaru</span>` : ''}
-              </div>
-              <div class="version-date">${escapeHtml(v.date)} • ${escapeHtml(v.size)}</div>
-            </div>
-            <a class="btn btn-sm ${idx === 0 ? 'btn-primary' : ''}" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
-              ${getIconSvg('download', 14)}
-              <span>Unduh</span>
-            </a>
-          </div>
-          ${v.notes ? `<div class="version-notes">${escapeHtml(v.notes)}</div>` : ''}
-        </div>
-      `).join('');
-    }
-
-    /* ============================================================
-       DONATION MODAL (QRIS ONLY)
-       ============================================================ */
     function openDonateModal() {
-      const box = document.getElementById('qrisDisplayBox');
-      if (state.donation.qrisImage) {
-        box.innerHTML = `<img src="${escapeHtml(state.donation.qrisImage)}" alt="QRIS ${escapeHtml(state.donation.accountName || 'ReyzWab')}" /><div class="qr-caption">QRIS — ${escapeHtml(state.donation.accountName || 'ReyzWab')}</div>`;
-      } else {
-        box.innerHTML = `
-          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Sample QRIS">
-            <rect width="120" height="120" fill="#ffffff"/>
-            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
-            <rect x="19" y="19" width="12" height="12" fill="#0f172a"/>
-            <rect x="80" y="10" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
-            <rect x="89" y="19" width="12" height="12" fill="#0f172a"/>
-            <rect x="10" y="80" width="30" height="30" fill="none" stroke="#0f172a" stroke-width="6"/>
-            <rect x="19" y="89" width="12" height="12" fill="#0f172a"/>
-            <rect x="52" y="16" width="8" height="14" fill="#0f172a"/>
-            <rect x="46" y="48" width="16" height="16" fill="#0f172a"/>
-            <rect x="74" y="54" width="12" height="12" fill="#0f172a"/>
-            <rect x="54" y="76" width="14" height="14" fill="#0f172a"/>
-            <rect x="84" y="76" width="18" height="18" fill="#0f172a"/>
-          </svg>
-          <div class="qr-caption">Upload QRIS asli melalui Panel Admin</div>
-        `;
+      const list = getQrList();
+      if (!list.length) {
+        activeQrId = null;
+      } else if (!activeQrId || !list.some(q => q.id === activeQrId)) {
+        activeQrId = list[0].id;
       }
+      renderDonateModal();
       openModal('donateModal');
     }
 
+    function selectQrTab(qrId) {
+      activeQrId = qrId;
+      renderDonateModal();
+    }
+
+    function renderDonateModal() {
+      const list = getQrList();
+      const tabsEl = document.getElementById('qrTabsContainer');
+      const box = document.getElementById('qrisDisplayBox');
+      const noteEl = document.getElementById('qrNoteText');
+      const btnLabel = document.getElementById('downloadQrBtnLabel');
+
+      if (!list.length) {
+        tabsEl.classList.add('hidden');
+        box.innerHTML = `
+          <div class="qr-placeholder-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <div style="font-size:12px;font-weight:600;">Belum ada QR Donasi</div>
+            <div style="font-size:11px;line-height:1.4;">Tambahkan metode QR melalui Panel Admin.</div>
+          </div>
+        `;
+        noteEl.textContent = 'Belum ada metode pembayaran yang diatur.';
+        btnLabel.textContent = 'Unduh QR';
+        return;
+      }
+
+      tabsEl.classList.remove('hidden');
+      const activeQr = list.find(q => q.id === activeQrId) || list[0];
+      activeQrId = activeQr.id;
+
+      tabsEl.innerHTML = list.map(q => `
+        <button type="button" class="qr-tab-btn ${q.id === activeQr.id ? 'active' : ''}" onclick="selectQrTab('${escapeHtml(q.id)}')">
+          ${escapeHtml(q.method)}
+        </button>
+      `).join('');
+
+      if (activeQr.image) {
+        box.innerHTML = `
+          <img src="${escapeHtml(activeQr.image)}" alt="QR ${escapeHtml(activeQr.method)}" />
+          <div class="qr-caption">${escapeHtml(activeQr.method)} — ${escapeHtml(state.donation.accountName || 'ReyzWab')}</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="qr-placeholder-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <div style="font-size:12px;font-weight:700;">QR ${escapeHtml(activeQr.method)} Belum Diunggah</div>
+            <div style="font-size:11px;line-height:1.4;">Unggah gambar QR melalui Panel Admin &rarr; Donasi / Multi-QR.</div>
+          </div>
+          <div class="qr-caption">${escapeHtml(activeQr.method)} — ${escapeHtml(state.donation.accountName || 'ReyzWab')}</div>
+        `;
+      }
+
+      noteEl.textContent = activeQr.note || `Scan kode QR ${activeQr.method} di atas untuk mendukung.`;
+      btnLabel.textContent = `Unduh QR ${activeQr.method}`;
+    }
+
     function openOrSaveQris() {
-      if (state.donation.qrisImage) {
+      const list = getQrList();
+      const activeQr = list.find(q => q.id === activeQrId);
+      if (activeQr && activeQr.image) {
         const a = document.createElement('a');
-        a.href = state.donation.qrisImage;
-        a.download = 'QRIS-ReyzWab.png';
+        a.href = activeQr.image;
+        const safeName = String(activeQr.method || 'QR').replace(/[^a-zA-Z0-9_-]/g, '-');
+        a.download = `QR-${safeName}-ReyzWab.png`;
         a.target = '_blank';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showToast('Menyimpan gambar QRIS...');
+        showToast(`Menyimpan gambar QR ${activeQr.method}...`);
       } else {
-        showToast('Belum ada gambar QRIS yang diunggah');
+        showToast('Gambar QR belum diunggah di Panel Admin');
       }
     }
 
     /* ============================================================
        ADMIN LOGIN & DASHBOARD
        ============================================================ */
+    let isPinVisible = false;
+
     function openAdminLogin() {
-      document.getElementById('adminPinInput').value = '';
+      const input = document.getElementById('adminPinInput');
+      input.value = '';
+      input.type = 'password';
+      isPinVisible = false;
+      updatePinEyeIcon();
       openModal('adminLoginModal');
-      setTimeout(() => document.getElementById('adminPinInput').focus(), 120);
+      setTimeout(() => input.focus(), 120);
+    }
+
+    function togglePinVisibility() {
+      const input = document.getElementById('adminPinInput');
+      isPinVisible = !isPinVisible;
+      input.type = isPinVisible ? 'text' : 'password';
+      updatePinEyeIcon();
+    }
+
+    function updatePinEyeIcon() {
+      const svg = document.getElementById('pinEyeIcon');
+      if (!svg) return;
+      svg.innerHTML = isPinVisible
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+    }
+
+    async function pasteAdminPin() {
+      const input = document.getElementById('adminPinInput');
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          input.focus();
+          showToast('Tekan tahan di kolom lalu pilih Tempel');
+          return;
+        }
+        const text = await navigator.clipboard.readText();
+        const cleaned = String(text || '').trim();
+        if (!cleaned) {
+          showToast('Papan klip masih kosong');
+          return;
+        }
+        input.value = cleaned;
+        input.focus();
+        showToast('Kode berhasil ditempel');
+      } catch (err) {
+        input.focus();
+        showToast('Izin tempel ditolak — tekan tahan kolom lalu Tempel');
+      }
     }
 
     function verifyAdminPin() {
       const val = document.getElementById('adminPinInput').value.trim();
-      const validPin = String(state.profile.pin || ADMIN_PIN);
+      const validPin = String(state.profile.pin || ADMIN_PIN).trim();
       if (val === validPin) {
         closeModal('adminLoginModal');
         populateAdminPanel();
@@ -1750,8 +1678,8 @@
     function populateAdminPanel() {
       renderAdminAppsList();
       renderAdminLinksList();
+      renderAdminQrList();
       document.getElementById('donNameInput').value = state.donation.accountName || '';
-      document.getElementById('donQrisUrlInput').value = state.donation.qrisImage && !state.donation.qrisImage.startsWith('data:') ? state.donation.qrisImage : '';
       document.getElementById('profNameInput').value = state.profile.name || '';
       document.getElementById('profHandleInput').value = state.profile.handle || '';
       document.getElementById('profBioInput').value = state.profile.bio || '';
@@ -1926,18 +1854,113 @@
       document.getElementById('linkUrlInput').value = '';
     }
 
-    function handleQrisUpload(e) {
+    /* ---- ADMIN: MULTI-QR DONATION CRUD ---- */
+    function saveDonationOwnerName() {
+      state.donation.accountName = document.getElementById('donNameInput').value.trim() || 'ReyzWab Creator';
+      saveState();
+      showToast('Nama pemilik QR disimpan');
+    }
+
+    function renderAdminQrList() {
+      const list = getQrList();
+      const container = document.getElementById('adminQrList');
+      if (!list.length) {
+        container.innerHTML = '<p class="hint-text" style="margin-bottom:8px;">Belum ada metode QR. Klik <strong>+ Tambah QR</strong> untuk menambahkan.</p>';
+        return;
+      }
+      container.innerHTML = list.map(q => `
+        <div class="admin-item">
+          <div class="admin-item-head">
+            <div>
+              <div class="admin-item-title">${escapeHtml(q.method)} ${q.image ? '<span class="badge" style="font-size:9px;padding:1px 6px;">QR Aktif</span>' : '<span class="badge" style="font-size:9px;padding:1px 6px;opacity:0.65;">Kosong</span>'}</div>
+              <div class="admin-item-sub">${escapeHtml(q.note || 'Tanpa catatan')}</div>
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-sm" onclick="editQrEntry('${escapeHtml(q.id)}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteQrEntry('${escapeHtml(q.id)}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleQrImageUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const r = new FileReader();
-      r.onload = ev => { state.donation.qrisImage = ev.target.result; saveState(); showToast('Gambar QRIS disimpan'); };
+      r.onload = ev => {
+        tempQrImageData = ev.target.result;
+        document.getElementById('qrUploadPreview').textContent = `Gambar terpilih: ${file.name} (siap disimpan)`;
+        showToast('Gambar QR siap disimpan');
+      };
       r.readAsDataURL(file);
     }
-    function saveDonationSettings() {
-      state.donation.accountName = document.getElementById('donNameInput').value.trim();
-      const qrisUrl = document.getElementById('donQrisUrlInput').value.trim();
-      if (qrisUrl) state.donation.qrisImage = qrisUrl;
-      saveState(); showToast('Pengaturan QRIS disimpan');
+
+    function saveQrForm() {
+      const list = getQrList();
+      const id = document.getElementById('editQrId').value.trim();
+      const method = document.getElementById('qrMethodInput').value.trim();
+      const note = document.getElementById('qrNoteInput').value.trim();
+      if (!method) return showToast('Nama metode QR wajib diisi');
+
+      if (id) {
+        const target = list.find(q => q.id === id);
+        if (target) {
+          target.method = method;
+          target.note = note;
+          if (tempQrImageData) target.image = tempQrImageData;
+        }
+        showToast(`QR ${method} diperbarui`);
+      } else {
+        const newQr = {
+          id: 'qr-' + Date.now(),
+          method,
+          note,
+          image: tempQrImageData || ''
+        };
+        list.push(newQr);
+        activeQrId = newQr.id;
+        showToast(`QR ${method} ditambahkan`);
+      }
+      saveState();
+      renderAdminQrList();
+      resetQrForm();
+    }
+
+    function editQrEntry(id) {
+      const target = getQrList().find(q => q.id === id);
+      if (!target) return;
+      document.getElementById('editQrId').value = target.id;
+      document.getElementById('qrFormHeading').textContent = `Edit QR: ${target.method}`;
+      document.getElementById('qrMethodInput').value = target.method || '';
+      document.getElementById('qrNoteInput').value = target.note || '';
+      document.getElementById('qrFileInput').value = '';
+      tempQrImageData = '';
+      document.getElementById('qrUploadPreview').textContent = target.image
+        ? 'Gambar QR saat ini sudah tersimpan. Pilih file baru jika ingin mengganti.'
+        : 'Belum ada gambar QR tersimpan.';
+      document.getElementById('qrMethodInput').focus();
+    }
+
+    function deleteQrEntry(id) {
+      state.donation.qrList = getQrList().filter(q => q.id !== id);
+      if (activeQrId === id) {
+        activeQrId = state.donation.qrList[0] ? state.donation.qrList[0].id : null;
+      }
+      saveState();
+      renderAdminQrList();
+      showToast('Metode QR dihapus');
+    }
+
+    function resetQrForm(focusInput = false) {
+      document.getElementById('editQrId').value = '';
+      document.getElementById('qrFormHeading').textContent = 'Tambah QR Baru';
+      document.getElementById('qrMethodInput').value = '';
+      document.getElementById('qrNoteInput').value = '';
+      document.getElementById('qrFileInput').value = '';
+      tempQrImageData = '';
+      document.getElementById('qrUploadPreview').textContent = '';
+      if (focusInput) document.getElementById('qrMethodInput').focus();
     }
 
     function handleAvatarUpload(e) {
@@ -2026,12 +2049,306 @@
     function copyCurrentUrl() { copyText(window.location.href, 'Link ReyzWab berhasil disalin!'); }
 
     let toastTimer;
-    function showToast(msg) {
+    function showToast(message) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
+      t.textContent = message;
       t.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ============================================================
+       CORE UI, WALLPAPER, PARTICLES, TAGLINE & NAVIGATION
+       ============================================================ */
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getIconSvg(type, size = 18) {
+      const icons = {
+        app: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg>`,
+        whatsapp: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+        tiktok: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>`,
+        instagram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`,
+        telegram: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+        youtube: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>`,
+        globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
+        chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
+        download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`
+      };
+      return icons[type] || icons.globe;
+    }
+
+    function initParticles() {
+      const container = document.getElementById('particlesContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'particle';
+        const size = 2 + Math.random() * 4;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.animationDuration = `${12 + Math.random() * 18}s`;
+        dot.style.animationDelay = `${-Math.random() * 20}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    let taglineInterval = null;
+    function startTaglineRotation() {
+      if (taglineInterval) clearInterval(taglineInterval);
+      const el = document.getElementById('rotatingTagline');
+      if (!el) return;
+      const getList = () => (Array.isArray(state.profile.taglines) && state.profile.taglines.length ? state.profile.taglines : DEFAULT_TAGLINES);
+      el.textContent = getList()[taglineIdx % getList().length];
+
+      taglineInterval = setInterval(() => {
+        const list = getList();
+        el.classList.add('fade-out');
+        setTimeout(() => {
+          taglineIdx = (taglineIdx + 1) % list.length;
+          el.textContent = list[taglineIdx];
+          el.classList.remove('fade-out');
+          el.classList.add('fade-in-prep');
+          void el.offsetWidth;
+          el.classList.remove('fade-in-prep');
+        }, 400);
+      }, 3000);
+    }
+
+    function toggleKebabMenu(e) {
+      e.stopPropagation();
+      document.getElementById('kebabMenu').classList.toggle('open');
+    }
+
+    function closeKebabMenu() {
+      const menu = document.getElementById('kebabMenu');
+      if (menu) menu.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('kebabMenu');
+      const btn = document.getElementById('kebabBtn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        closeKebabMenu();
+      }
+    });
+
+    function openWallpaperModal() {
+      document.querySelectorAll('#wallpaperGrid .wp-card[data-wp]').forEach(c => {
+        c.classList.toggle('active', c.dataset.wp === (state.profile.wallpaper || 'aurora'));
+      });
+      openModal('wallpaperModal');
+    }
+
+    function setWallpaper(wp) {
+      state.profile.wallpaper = wp;
+      document.documentElement.setAttribute('data-wallpaper', wp);
+      saveState();
+      document.querySelectorAll('#wallpaperGrid .wp-card[data-wp]').forEach(c => {
+        c.classList.toggle('active', c.dataset.wp === wp);
+      });
+      showToast('Wallpaper diperbarui');
+    }
+
+    function handleCustomWallpaperUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        state.profile.customWallpaper = ev.target.result;
+        saveState();
+        renderAll();
+        showToast('Gambar latar kustom dipasang');
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearCustomWallpaper() {
+      state.profile.customWallpaper = '';
+      saveState();
+      renderAll();
+      showToast('Gambar latar kustom dihapus');
+    }
+
+    function toggleTheme() {
+      state.profile.theme = state.profile.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      renderAll();
+      showToast(`Mode ${state.profile.theme === 'dark' ? 'Gelap' : 'Terang'} aktif`);
+    }
+
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', state.profile.theme || 'dark');
+      document.documentElement.setAttribute('data-wallpaper', state.profile.wallpaper || 'aurora');
+
+      const wpImg = document.getElementById('customWallpaperImg');
+      if (wpImg) {
+        if (state.profile.customWallpaper) {
+          wpImg.src = state.profile.customWallpaper;
+          wpImg.classList.add('active');
+        } else {
+          wpImg.removeAttribute('src');
+          wpImg.classList.remove('active');
+        }
+      }
+
+      const avatarEl = document.getElementById('profileAvatar');
+      if (state.profile.avatar) {
+        avatarEl.innerHTML = `<img src="${escapeHtml(state.profile.avatar)}" alt="${escapeHtml(state.profile.name)}" onerror="this.parentElement.textContent='RE'" />`;
+      } else {
+        avatarEl.textContent = (state.profile.name || 'RE').slice(0, 2).toUpperCase();
+      }
+      document.getElementById('profileName').textContent = state.profile.name || 'ReyzWab';
+      document.getElementById('profileHandle').textContent = state.profile.handle || '@rifkdzue';
+      document.getElementById('profileBio').textContent = state.profile.bio || '';
+      document.getElementById('footerCredit').textContent = `© 2026 ${state.profile.name || 'ReyzWab'}`;
+
+      const featuredApp = state.apps.find(a => a.featured) || null;
+      const featuredContainer = document.getElementById('featuredContainer');
+      if (featuredApp) {
+        const latest = featuredApp.versions && featuredApp.versions[0];
+        featuredContainer.innerHTML = `
+          <div class="glass-card featured-card" onclick="openAppDetail('${escapeHtml(featuredApp.id)}')">
+            <div class="featured-top">
+              <span class="badge badge-solid">NEW</span>
+              <span class="badge">${escapeHtml(latest ? latest.version : 'v1.0')}</span>
+            </div>
+            <div class="featured-body">
+              <div class="app-icon-box">${getIconSvg('app', 26)}</div>
+              <div class="featured-info">
+                <h3>${escapeHtml(featuredApp.name)}</h3>
+                <p>${escapeHtml(featuredApp.description)}</p>
+              </div>
+            </div>
+            <div class="featured-footer">
+              <span>Lihat semua versi & unduh APK</span>
+              ${getIconSvg('chevron', 16)}
+            </div>
+          </div>
+        `;
+      } else {
+        featuredContainer.innerHTML = '';
+      }
+
+      document.getElementById('appCountLabel').textContent = `${state.apps.length} Apps`;
+      const appListEl = document.getElementById('appListContainer');
+      if (state.apps.length === 0) {
+        appListEl.innerHTML = `
+          <div class="glass-card" style="padding:22px 18px;text-align:center;">
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Belum ada aplikasi yang ditambahkan</div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Pantau terus update terbaru dari ReyzWab.</div>
+          </div>
+        `;
+      } else {
+        appListEl.innerHTML = state.apps.map(app => {
+          const latest = app.versions && app.versions[0];
+          const meta = `${escapeHtml(app.category)} • ${latest ? escapeHtml(latest.version) + ' • ' + escapeHtml(latest.size) : 'Belum ada versi'}`;
+          return `
+            <div class="glass-card app-card" onclick="openAppDetail('${escapeHtml(app.id)}')">
+              <div class="app-icon-box" style="width:46px;height:46px;min-width:46px;border-radius:14px;">${getIconSvg('app', 20)}</div>
+              <div class="app-card-content">
+                <div class="app-card-title">
+                  <span>${escapeHtml(app.name)}</span>
+                  ${app.featured ? `<span class="badge" style="padding:2px 7px;font-size:9.5px;">Featured</span>` : ''}
+                </div>
+                <div class="app-card-meta">${meta}</div>
+              </div>
+              <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('linkListContainer').innerHTML = state.links.map(link => `
+        <a class="glass-card link-pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="link-pill-left">
+            ${getIconSvg(link.icon, 20)}
+            <div>
+              <div class="link-pill-title">${escapeHtml(link.title)}</div>
+              ${link.subtitle ? `<div class="link-pill-sub">${escapeHtml(link.subtitle)}</div>` : ''}
+            </div>
+          </div>
+          <span style="color:var(--text-muted);">${getIconSvg('chevron', 16)}</span>
+        </a>
+      `).join('');
+
+      if (currentDetailAppId && document.getElementById('detailView').classList.contains('active')) {
+        renderAppDetail(currentDetailAppId);
+      }
+    }
+
+    function openAppDetail(appId) {
+      currentDetailAppId = appId;
+      renderAppDetail(appId);
+      document.getElementById('homeView').classList.remove('active');
+      document.getElementById('detailView').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome() {
+      currentDetailAppId = null;
+      document.getElementById('detailView').classList.remove('active');
+      document.getElementById('homeView').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAppDetail(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) { showHome(); return; }
+      const versions = app.versions || [];
+      const latest = versions[0];
+
+      document.getElementById('detailCategoryBadge').textContent = app.category || 'Aplikasi';
+      document.getElementById('detailHeroContent').innerHTML = `
+        <div class="detail-hero-head">
+          <div class="app-icon-box lg">${getIconSvg('app', 30)}</div>
+          <div>
+            <h2 class="detail-title">${escapeHtml(app.name)}</h2>
+            <div class="detail-sub">oleh ${escapeHtml(app.developer || 'ReyzWab')}</div>
+          </div>
+        </div>
+        <div class="detail-stats">
+          <div class="stat-box"><div class="stat-label">Versi Terbaru</div><div class="stat-value">${escapeHtml(latest ? latest.version : '-')}</div></div>
+          <div class="stat-box"><div class="stat-label">Ukuran File</div><div class="stat-value">${escapeHtml(latest ? latest.size : '-')}</div></div>
+          <div class="stat-box"><div class="stat-label">Total Rilis</div><div class="stat-value">${versions.length}</div></div>
+        </div>
+        <p class="detail-desc">${escapeHtml(app.description)}</p>
+        ${latest ? `
+          <a class="btn btn-primary btn-full" href="${escapeHtml(latest.url)}" target="_blank" rel="noopener noreferrer">
+            ${getIconSvg('download', 17)}
+            <span>Download Versi Terbaru (${escapeHtml(latest.version)} .APK)</span>
+          </a>
+        ` : `<button class="btn btn-full" disabled>Belum ada file APK tersedia</button>`}
+      `;
+
+      document.getElementById('versionCountLabel').textContent = `${versions.length} Versi`;
+      document.getElementById('versionListContainer').innerHTML = versions.length === 0
+        ? `<div class="glass-card version-card" style="text-align:center;font-size:13px;color:var(--text-muted);">Belum ada riwayat versi.</div>`
+        : versions.map((v, idx) => `
+          <div class="glass-card version-card">
+            <div class="version-head">
+              <div>
+                <div class="version-num">
+                  <span>${escapeHtml(v.version)}</span>
+                  ${idx === 0 ? `<span class="badge badge-solid" style="padding:2px 8px;font-size:9.5px;">Terbaru</span>` : ''}
+                </div>
+                <div class="version-date">${escapeHtml(v.date)} • ${escapeHtml(v.size)}</div>
+              </div>
+              <a class="btn btn-sm ${idx === 0 ? 'btn-primary' : ''}" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                ${getIconSvg('download', 14)}
+                <span>Unduh</span>
+              </a>
+            </div>
+            ${v.notes ? `<div class="version-notes">${escapeHtml(v.notes)}</div>` : ''}
+          </div>
+        `).join('');
     }
 
     // Initialize App
